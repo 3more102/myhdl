@@ -44,7 +44,7 @@ from myhdl._extractHierarchy import (_HierExtr, _isMem, _getMemInfo,
 from myhdl._getHierarchy import _getHierarchy
 from myhdl._instance import _Instantiator
 from myhdl._Signal import _Signal, Constant
-from myhdl._ShadowSignal import _TristateSignal, _TristateDriver
+from myhdl._ShadowSignal import _SliceSignal, _TristateSignal, _TristateDriver
 from myhdl.conversion._misc import (_error, _kind, _context,
                                     _ConversionMixin, _Label, _genUniqueSuffix, _isConstant)
 from myhdl.conversion._analyze import (_analyzeSigs, _analyzeGens, _analyzeTopFunc,
@@ -374,6 +374,12 @@ def _writeSigDecls(f, intf, siglist, memlist):
 
         r = _getRangeString(m.elObj)
         p = _getSignString(m.elObj)
+        if all(isinstance(s, _SliceSignal) for s in m.mem):
+            # Read-only shadow lists track their source signals continuously.
+            print("wire %s%s%s [0:%s-1];" % (p, r, m.name, m.depth), file=f)
+            for s in m.mem:
+                print(s.toVerilog(), file=f)
+            continue
         k = 'wire'
         initial_assignments = None
         if m._driven:
