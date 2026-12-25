@@ -5,6 +5,7 @@ import tempfile
 import subprocess
 import difflib
 import warnings
+import re
 
 from collections import namedtuple
 
@@ -100,6 +101,48 @@ registerSimulator(
     simulate="cver -q %(topname)s.v",
     skiplines=3
 )
+
+
+def _quiet_simulation_succeeded(name, topname, returncode, lines):
+    """Recognize termination diagnostics, not arbitrary HDL output."""
+    if not lines:
+        return returncode == 0
+
+    if name == "iverilog" and returncode == 0 and len(lines) == 1:
+        return re.fullmatch(
+            re.escape(topname + ".v") +
+            r":\d+: \$finish called at \d+ \(\d+\w+\)\n?",
+            lines[0]
+        ) is not None
+
+    if name == "ghdl" and returncode == 1:
+        # The VHDL converter implements StopSimulation as an intentional
+        # severity Failure assertion. Accept only that generated statement,
+        # not arbitrary assertion failures or unmatched printed output.
+        match = re.fullmatch(
+            re.escape(topname + ".vhd") +
+            r":(\d+):\d+:@[^:]+: *\(assertion failure\): End of Simulation\n?",
+            lines[0]
+        )
+        if match is None:
+            return False
+        with open(topname + ".vhd") as source:
+            source_lines = source.readlines()
+        line_number = int(match.group(1))
+        if not (0 < line_number <= len(source_lines)):
+            return False
+        if source_lines[line_number - 1].strip() != (
+                'assert False report "End of Simulation" severity Failure;'):
+            return False
+        if len(lines) < 3:
+            return False
+        return (
+            re.fullmatch(r"[^:]+:error: assertion failed\n?", lines[1]) is not None
+            and re.fullmatch(r"[^:]+:error: simulation failed\n?", lines[-1]) is not None
+            and all(line.startswith(("  instance: ", "  from: ", "  in process "))
+                    for line in lines[2:-1])
+        )
+    return False
 
 
 class _VerificationClass(object):
@@ -202,9 +245,6 @@ class _VerificationClass(object):
         sim_out.seek(0)
         flines = sim_out.readlines()
         sim_out.close()
-        if not flines:
-            print("No MyHDL simulation output - nothing to verify", file=sys.stderr)
-            return 1
 
         # Analyze immediately before elaborate. GHDL (especially llvm)
         # errors with "file has changed and must be reanalysed" if MyHDL
@@ -235,7 +275,14 @@ class _VerificationClass(object):
                 glines = [line for line in glines if not line.startswith(p)]
         # limit diff window to the size of the MyHDL output
         # this is a hack to remove an eventual simulator postamble
-        if len(glines) > len(flines):
+        quiet_ok = True
+        raw_quiet_output = None
+        if not flines:
+            raw_quiet_output = glines
+            quiet_ok = _quiet_simulation_succeeded(hdlsim.name, name, ret, glines)
+            if quiet_ok:
+                glines = []
+        elif len(glines) > len(flines):
             glines = glines[:len(flines)]
         glines = [line[skipchars:] for line in glines]
         flinesNorm = [line.lower() for line in flines]
@@ -253,10 +300,10 @@ class _VerificationClass(object):
         s = "".join(diff)
         with open(MyHDLLog, 'w') as myhdl_log, open(HDLLog, 'w') as hdl_log, open('diff.log', 'w') as diff_log:
             myhdl_log.writelines(flines)
-            hdl_log.writelines(glines)
+            hdl_log.writelines(glines if raw_quiet_output is None else raw_quiet_output)
             diff_log.write(s)
 
-        if not s:
+        if not s and quiet_ok:
             print("Conversion verification succeeded", file=sys.stderr)
         else:
             print("Conversion verification failed", file=sys.stderr)
