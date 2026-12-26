@@ -333,7 +333,11 @@ def _writeSigDecls(f, intf, siglist, memlist):
             if not toVerilog.initial_values or k == 'wire':
                 print("%s %s%s%s;" % (k, p, r, s._name), file=f)
             else:
-                if isinstance(s._init, myhdl._enum.EnumItemType):
+                if isinstance(s, _TristateDriver) and s._init is None:
+                    # A new driver is disconnected, not an unknown or integer value.
+                    print("%s %s%s%s = %s'bz;" %
+                          (k, p, r, s._name, s._nrbits), file=f)
+                elif isinstance(s._init, myhdl._enum.EnumItemType):
                     print("%s %s%s%s = %s;" %
                           (k, p, r, s._name, s._init._toVerilog()), file=f)
                 else:
