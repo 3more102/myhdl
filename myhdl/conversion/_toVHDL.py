@@ -859,6 +859,18 @@ class _ConvertVisitor(ast.NodeVisitor, _ConversionMixin):
         self.write(suf)
 
     def inferShiftOpCast(self, node, left, right, op):
+        # numeric_std.shift_left requires a vector, not an integer literal.
+        # Size an in-range nonnegative literal from the vector destination
+        # before shifting, instead of casting the nonexistent overload result.
+        if (isinstance(op, ast.LShift)
+                and isinstance(node.vhd, vhd_vector)
+                and isinstance(left, ast.Constant)
+                and type(left.value) is int
+                and left.value >= 0):
+            width = node.vhd.size - int(isinstance(node.vhd, vhd_signed))
+            if left.value.bit_length() <= width:
+                left.vhd = copy(node.vhd)
+                node.vhdOri = copy(node.vhd)
         ns, os = node.vhd.size, node.vhdOri.size
         ds = ns - os
         if ds > 0:
