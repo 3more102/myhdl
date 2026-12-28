@@ -37,6 +37,25 @@ tools can determine the smallest possible bit width for representing the object.
 Secondly, it supports bit level operations by providing an indexing and slicing
 interface.
 
+When formatting a value in Python simulation code, a non-empty format
+specification is applied to the underlying integer, using Python's normal
+integer-formatting rules. An empty specification retains MyHDL's default
+string representation (hexadecimal for :class:`intbv`). For example::
+
+  >>> a = intbv(10)[16:]
+  >>> format(a, '')
+  '000a'
+  >>> format(a, 'd')
+  '10'
+  >>> format(a, '08b')
+  '00001010'
+
+:class:`modbv` follows the same formatting rules. Explicit format
+specifications on :class:`Signal` objects format their current values; empty
+specifications still use the default signal string representation, which can
+be the signal name. This is a Python formatting facility, not additional
+support for converting formatted print statements to HDL.
+
 :class:`intbv` objects are constructed in general as follows::
 
     intbv([val=None] [, min=None]  [, max=None])

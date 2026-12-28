@@ -545,6 +545,12 @@ class _Signal(object):
         else:
             return str(self._val)
 
+    def __format__(self, format_spec):
+        # Preserve the established MyHDL representation for empty specs.
+        if not format_spec:
+            return str(self)
+        return format(self._val, format_spec)
+
     def __repr__(self):
         return "Signal(" + repr(self._val) + ")"
 

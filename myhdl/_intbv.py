@@ -482,6 +482,12 @@ class intbv(object):
         else:
             return "{:x}".format(v)
 
+    def __format__(self, format_spec):
+        # Preserve the established MyHDL representation for empty specs.
+        if not format_spec:
+            return str(self)
+        return format(self._val, format_spec)
+
     def __repr__(self):
         return "intbv(" + repr(self._val) + ")[{}:]".format(self._nrbits)
 
