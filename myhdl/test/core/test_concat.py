@@ -24,7 +24,7 @@ from functools import reduce
 
 import pytest
 
-from myhdl import concat, intbv, Signal
+from myhdl import concat, intbv, Signal, ConcatSignal
 
 random.seed(2)  # random, but deterministic
 
@@ -56,6 +56,26 @@ class TestConcat:
                 ref = int(refstr, 2)
                 assert bv == ref
                 assert len(bv) == 0
+
+    @pytest.mark.parametrize("wrap_signal", [False, True])
+    @pytest.mark.parametrize("value", [-8, -3, -1, 0, 7])
+    def testConcatSizedSignedBase(self, value, wrap_signal):
+        base = intbv(value, min=-8, max=8)
+        if wrap_signal:
+            base = Signal(base)
+        tail = intbv(2)[2:]
+        expected = ((value & 0xf) << 2) | 2
+
+        result = concat(base, tail)
+        assert len(result) == 6
+        assert int(result) == expected
+        assert int(result) == int(ConcatSignal(base, tail))
+        assert int(base) == value
+
+    def testConcatUnsizedSignedBase(self):
+        result = concat(-3, intbv(2)[2:])
+        assert len(result) == 0
+        assert int(result) == -10
 
     def testConcatStringsToString(self):
         bases = self.bases

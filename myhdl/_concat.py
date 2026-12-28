@@ -50,6 +50,11 @@ def concat(base, *args):
         raise TypeError("concat: inappropriate first argument type: %s"
                         % type(base))
 
+    # Like subsequent operands, a sized base contributes only its bit pattern.
+    # An unsized base retains its original integer semantics.
+    if basewidth:
+        val &= (1 << basewidth) - 1
+
     width = 0
     for i, arg in enumerate(args):
         if isinstance(arg, intbv):
