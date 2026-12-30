@@ -598,16 +598,18 @@ class _DelayedSignal(_Signal):
         delay -- non-zero delay value
         """
         _Signal.__init__(self, val)
-        self._nextZ = val
+        self._nextZ = copy(val) if isinstance(val, intbv) else val
         self._delay = delay
         self._timeStamp = 0
 
     def _update(self):
         if self._next != self._nextZ:
             self._timeStamp = sim._time
-        self._nextZ = self._next
+        # intbv next values are mutated in place by _setNextIntbv.
+        # Keep a stable scheduled value for inertial cancellation and delivery.
+        self._nextZ = copy(self._next) if isinstance(self._next, intbv) else self._next
         t = sim._time + self._delay
-        _schedule((t, _SignalWrap(self, self._next, self._timeStamp)))
+        _schedule((t, _SignalWrap(self, self._nextZ, self._timeStamp)))
         return []
 
     def _apply(self, next, timeStamp):
