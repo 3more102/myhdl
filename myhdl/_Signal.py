@@ -366,9 +366,30 @@ class _Signal(object):
         return self._val[key]
 
     def duplicate(self, val=None):
+        """Return an independent signal with matching type and initial value.
+
+        If val is given, initialize the duplicate to that value instead,
+        using the same type and bounds checks as a next-value assignment.
+        """
         sig = Signal(self._val)
-        if val:
-            sig._val._val = val
+        if val is not None:
+            if isinstance(val, _Signal):
+                val = val._val
+            try:
+                # Set the initial value without scheduling a simulation event.
+                sig._setNextVal(val)
+                if sig._type is bool:
+                    sig._next = bool(sig._next)
+                sig._val = deepcopy(sig._next)
+                sig._init = deepcopy(sig._next)
+            except Exception:
+                # Signal() already registered the duplicate. A rejected
+                # initialization must not leave an unused signal behind.
+                for i, registered in enumerate(_signals):
+                    if registered is sig:
+                        del _signals[i]
+                        break
+                raise
         return sig
 
     # integer-like methods
