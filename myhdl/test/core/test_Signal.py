@@ -577,3 +577,18 @@ class TestSignalIntbvBounds:
         for v in (-1, 2 ** 8, -10, 1000):
             with pytest.raises(ValueError):
                 s.next[:] = v
+
+
+@pytest.mark.parametrize("invalid", [-1, -0.5, None, "2"])
+def test_delayed_signal_rejects_invalid_delay_assignment(invalid):
+    sig = Signal(False, delay=3)
+    with pytest.raises(TypeError):
+        sig.delay = invalid
+    assert sig.delay == 3
+
+
+@pytest.mark.parametrize("valid", [0, 1, 7])
+def test_delayed_signal_accepts_nonnegative_delay_assignment(valid):
+    sig = Signal(False, delay=3)
+    sig.delay = valid
+    assert sig.delay == valid

@@ -635,6 +635,8 @@ class _DelayedSignal(_Signal):
 
     @delay.setter
     def delay(self, delay):
+        if delay < 0:
+            raise TypeError("Signal: delay should be >= 0")
         self._delay = delay
 
 
