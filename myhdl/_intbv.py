@@ -345,11 +345,12 @@ class intbv(object):
         # XXX why 3rd param required?
         # unused but needed in 2.2, not in 2.3
         if isinstance(other, intbv):
-            self._val **= other._val
+            result = self._val ** other._val
         else:
-            self._val **= other
-        if not isinstance(self._val, int):
+            result = self._val ** other
+        if not isinstance(result, int):
             raise ValueError("intbv value should be integer")
+        self._val = result
         self._handleBounds()
         return self
 
