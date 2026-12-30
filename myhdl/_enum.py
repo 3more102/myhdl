@@ -40,10 +40,7 @@ class EnumItemType(object):
 supported_encodings = ("binary", "one_hot", "one_cold")
 
 
-def enum(*names, **kwargs):
-
-    # args = args
-    encoding = kwargs.get('encoding', None)
+def enum(*names, encoding=None):
     if encoding is not None and encoding not in supported_encodings:
         raise ValueError("Unsupported enum encoding: %s\n    Supported encodings: %s" %
                          (encoding, supported_encodings))
