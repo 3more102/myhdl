@@ -83,3 +83,21 @@ class TestEnum:
         l = len(t_State)
         assert l == len(t_State)
 
+
+
+@pytest.mark.parametrize('name', [
+    '_names', '_nrbits', '_nritems', '_codedict', '_encoding', '_name',
+    '_setName', 'reftype', '__dict__', '__class__', '__len__', '__str__',
+])
+@pytest.mark.parametrize('encoding', ['binary', 'one_hot', 'one_cold'])
+def test_reserved_enum_literal(name, encoding):
+    with pytest.raises(ValueError, match='reserved'):
+        enum('IDLE', name, 'BUSY', encoding=encoding)
+
+
+@pytest.mark.parametrize('encoding', ['binary', 'one_hot', 'one_cold'])
+def test_nonreserved_underscore_literal(encoding):
+    states = enum('_idle', 'BUSY', encoding=encoding)
+    assert len(states) == 2
+    assert str(states._idle) == '_idle'
+    assert states.reftype()[1] == ('_idle', 'BUSY')
