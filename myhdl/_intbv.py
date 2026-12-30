@@ -404,7 +404,7 @@ class intbv(object):
         return abs(self._val)
 
     def __invert__(self):
-        if self._nrbits and self._min >= 0:
+        if self._nrbits and self._min is not None and self._min >= 0:
             return intbv(~self._val & (1 << self._nrbits) - 1)
         else:
             return intbv(~self._val)
