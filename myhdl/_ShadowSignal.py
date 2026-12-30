@@ -91,7 +91,7 @@ class _SliceSignal(_ShadowSignal):
         # if we depend on a ShadowSignal ourselves
         # it would be nice if we 'resolve' the slicing chain
         # e.g. s[7:4][1:0][1] to s[5]
-        if isinstance(self._sig, _ShadowSignal):
+        if isinstance(self._sig, _SliceSignal):
             # self._sig must have a _left and a _right
             if self._right is None:
                 # we're a final index
@@ -123,11 +123,13 @@ class _SliceSignal(_ShadowSignal):
 
     def _markRead(self):
         self._read = True
-        self._sig._read = True
+        self._sig._markRead()
+        if isinstance(self._sig, ConcatSignal):
+            self._sig._driven = "wire"
 
     def _markUsed(self):
         self._used = True
-        self._sig._used = True
+        self._sig._markUsed()
 
     def toVerilog(self):
         if self._right is None:
