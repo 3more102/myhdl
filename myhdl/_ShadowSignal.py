@@ -428,7 +428,7 @@ class _TristateDriver(_Signal):
             self._next = None
         else:
             # restore original value to cater for intbv handler
-            self._next = self._sig._orival
+            self._next = deepcopy(self._sig._orival)
             self._setNextVal(val)
         _siglist.append(self)
 

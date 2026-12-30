@@ -232,3 +232,43 @@ def bench_TristateSignal():
 
 def test_TristateSignal():
     Simulation(bench_TristateSignal()).run()
+
+
+def test_tristate_drivers_keep_independent_pending_values():
+    bus = TristateSignal(intbv(0)[8:])
+    a, b = bus.driver(), bus.driver()
+
+    @instance
+    def check():
+        a.next = 11
+        b.next = 203
+        assert int(a.next) == 11
+        assert int(b.next) == 203
+        b.next = None
+        yield delay(1)
+        assert int(bus) == 11
+
+        b.next = 42
+        a.next = 99
+        a.next = None
+        yield delay(1)
+        assert int(bus) == 42
+
+    Simulation(check).run()
+
+
+def test_tristate_driver_pending_update_is_not_changed_by_peer():
+    bus = TristateSignal(intbv(0)[8:])
+    a, b = bus.driver(), bus.driver()
+
+    @instance
+    def check():
+        a.next = 12
+        yield delay(1)
+        b.next = 201
+        b.next = None
+        yield delay(1)
+        assert int(a.next) == 12
+        assert int(bus) == 12
+
+    Simulation(check).run()
