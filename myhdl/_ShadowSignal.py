@@ -173,6 +173,8 @@ class ConcatSignal(_ShadowSignal):
             else:
                 raise TypeError("ConcatSignal: inappropriate argument type: %s"
                                 % type(a))
+            if not w:
+                raise TypeError("ConcatSignal: arguments must have a defined bit width")
             nrbits += w
             val = val << w | v & (1 << w) - 1
         self._initval = val
