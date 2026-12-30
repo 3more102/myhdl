@@ -567,6 +567,8 @@ class _Signal(object):
     def assign(self, sig):
 
         self.driven = "wire"
+        sig._markRead()
+        sig._markUsed()
 
         def genFunc():
             while 1:
