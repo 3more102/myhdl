@@ -295,36 +295,47 @@ class intbv(object):
     def __rxor__(self, other):
         return intbv(other ^ self._val)
 
+    def _handleAugmentedBounds(self, previous):
+        try:
+            self._handleBounds()
+        except ValueError:
+            self._val = previous
+            raise
+
     def __iadd__(self, other):
+        previous = self._val
         if isinstance(other, intbv):
             self._val += other._val
         else:
             self._val += other
-        self._handleBounds()
+        self._handleAugmentedBounds(previous)
         return self
 
     def __isub__(self, other):
+        previous = self._val
         if isinstance(other, intbv):
             self._val -= other._val
         else:
             self._val -= other
-        self._handleBounds()
+        self._handleAugmentedBounds(previous)
         return self
 
     def __imul__(self, other):
+        previous = self._val
         if isinstance(other, intbv):
             self._val *= other._val
         else:
             self._val *= other
-        self._handleBounds()
+        self._handleAugmentedBounds(previous)
         return self
 
     def __ifloordiv__(self, other):
+        previous = self._val
         if isinstance(other, intbv):
             self._val //= other._val
         else:
             self._val //= other
-        self._handleBounds()
+        self._handleAugmentedBounds(previous)
         return self
 
     def __idiv__(self, other):
@@ -334,14 +345,16 @@ class intbv(object):
         raise TypeError("intbv: Augmented true division not supported")
 
     def __imod__(self, other):
+        previous = self._val
         if isinstance(other, intbv):
             self._val %= other._val
         else:
             self._val %= other
-        self._handleBounds()
+        self._handleAugmentedBounds(previous)
         return self
 
     def __ipow__(self, other, modulo=None):
+        previous = self._val
         # XXX why 3rd param required?
         # unused but needed in 2.2, not in 2.3
         if isinstance(other, intbv):
@@ -350,48 +363,53 @@ class intbv(object):
             self._val **= other
         if not isinstance(self._val, int):
             raise ValueError("intbv value should be integer")
-        self._handleBounds()
+        self._handleAugmentedBounds(previous)
         return self
 
     def __iand__(self, other):
+        previous = self._val
         if isinstance(other, intbv):
             self._val &= other._val
         else:
             self._val &= other
-        self._handleBounds()
+        self._handleAugmentedBounds(previous)
         return self
 
     def __ior__(self, other):
+        previous = self._val
         if isinstance(other, intbv):
             self._val |= other._val
         else:
             self._val |= other
-        self._handleBounds()
+        self._handleAugmentedBounds(previous)
         return self
 
     def __ixor__(self, other):
+        previous = self._val
         if isinstance(other, intbv):
             self._val ^= other._val
         else:
             self._val ^= other
-        self._handleBounds()
+        self._handleAugmentedBounds(previous)
         return self
 
     def __ilshift__(self, other):
+        previous = self._val
         self._val = int(self._val)
         if isinstance(other, intbv):
             self._val <<= other._val
         else:
             self._val <<= other
-        self._handleBounds()
+        self._handleAugmentedBounds(previous)
         return self
 
     def __irshift__(self, other):
+        previous = self._val
         if isinstance(other, intbv):
             self._val >>= other._val
         else:
             self._val >>= other
-        self._handleBounds()
+        self._handleAugmentedBounds(previous)
         return self
 
     def __neg__(self):
