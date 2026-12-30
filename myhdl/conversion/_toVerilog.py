@@ -873,7 +873,15 @@ class _ConvertVisitor(ast.NodeVisitor, _ConversionMixin):
             if isinstance(node.args[0], ast.Constant):
                 node.args[0].value = int(node.args[0].value)
         elif f in (intbv, modbv):
-            self.visit(node.args[0])
+            arg = node.args[0]
+            if isinstance(arg, ast.Constant) and isinstance(arg.value, str):
+                # intbv/modbv discard separators in a binary string before
+                # deriving its value and width. Match that constructor.
+                digits = arg.value.replace("_", "")
+                if digits and all(c in "01" for c in digits):
+                    self.write("%s'b%s" % (len(digits), digits))
+                    return
+            self.visit(arg)
             return
         elif f == intbv.signed: # note equality comparison
             # comes from a getattr
