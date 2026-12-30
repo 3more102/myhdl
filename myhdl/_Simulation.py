@@ -80,11 +80,12 @@ class Simulation(object):
                  a nested sequence of generators.
 
         """
+        # Reject a second instance before touching the active simulation.
+        if Simulation._no_of_instances > 0:
+            raise SimulationError(_error.MultipleSim)
         _simulator._time = 0
         arglist = _flatten(*args)
         self._waiters, self._cosims = _makeWaiters(arglist)
-        if Simulation._no_of_instances > 0:
-            raise SimulationError(_error.MultipleSim)
         Simulation._no_of_instances += 1
         self._finished = False
         del _futureEvents[:]
