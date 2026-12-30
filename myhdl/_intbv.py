@@ -156,8 +156,7 @@ class intbv(object):
                                  "            j == %s" % j)
             if i is None:  # default
                 q = self._val % (1 << j)
-                self._val = val * (1 << j) + q
-                self._handleBounds()
+                self._setitem_value(val * (1 << j) + q)
                 return
             i = int(i)
             if i <= j:
@@ -168,20 +167,27 @@ class intbv(object):
                 raise ValueError("intbv[i:j] = v abs(v) too large\n"
                                  "            i, j, v == %s, %s, %s" % (i, j, val))
             mask = (lim - 1) << j
-            self._val &= ~mask
-            self._val |= (val << j)
-            self._handleBounds()
+            self._setitem_value((self._val & ~mask) | (val << j))
         else:
             i = int(key)
             if val == 1:
-                self._val |= (1 << i)
+                new_value = self._val | (1 << i)
             elif val == 0:
-                self._val &= ~(1 << i)
+                new_value = self._val & ~(1 << i)
             else:
                 raise ValueError("intbv[i] = v requires v in (0, 1)\n"
                                  "            i == %s " % i)
 
+            self._setitem_value(new_value)
+
+    def _setitem_value(self, value):
+        previous = self._val
+        self._val = value
+        try:
             self._handleBounds()
+        except ValueError:
+            self._val = previous
+            raise
 
     # integer-like methods
 
