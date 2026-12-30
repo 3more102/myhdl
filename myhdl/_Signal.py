@@ -299,8 +299,15 @@ class _Signal(object):
             val = val._val
         elif not isinstance(val, int):
             raise TypeError("Expected int or intbv, got %s" % type(val))
+        previous = self._next._val
         self._next._val = val
-        self._next._handleBounds()
+        try:
+            self._next._handleBounds()
+        except ValueError:
+            # A rejected assignment must not overwrite an already scheduled
+            # value or mutate a retained reference to signal.next.
+            self._next._val = previous
+            raise
 
     def _setNextNonmutable(self, val):
         if not isinstance(val, self._type):
