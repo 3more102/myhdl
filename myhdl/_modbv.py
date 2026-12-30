@@ -38,6 +38,8 @@ class modbv(intbv):
 
     def __getitem__(self, key):
         if isinstance(key, slice):
+            if key.step not in (None, 1):
+                raise ValueError("bitvector slices require a contiguous range")
             i, j = key.start, key.stop
             if j is None:  # default
                 j = 0

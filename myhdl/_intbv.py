@@ -123,6 +123,8 @@ class intbv(object):
 
     def __getitem__(self, key):
         if isinstance(key, slice):
+            if key.step not in (None, 1):
+                raise ValueError("bitvector slices require a contiguous range")
             i, j = key.start, key.stop
             if j is None:  # default
                 j = 0
@@ -147,6 +149,8 @@ class intbv(object):
         # convert val to int to avoid confusion with intbv or Signals
         val = int(val)
         if isinstance(key, slice):
+            if key.step not in (None, 1):
+                raise ValueError("bitvector slices require a contiguous range")
             i, j = key.start, key.stop
             if j is None:  # default
                 j = 0

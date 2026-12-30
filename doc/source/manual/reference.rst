@@ -606,6 +606,7 @@ In particular, the :func:`len` function returns the object's bit width. Furtherm
    cases: in particular, ``bv[i:]`` returns *i* bits; ``bv[i:j]`` has ``i-j`` bits.
    When the low index *j* is omitted, it defaults to ``0``. When the high index *i*
    is omitted, it means "all" higher order bits.
+   Only contiguous slices are supported (the step must be omitted or 1).
 
 (3)
    The object returned from a slicing access operation is always a positive
