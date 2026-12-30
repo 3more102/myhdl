@@ -295,37 +295,33 @@ class intbv(object):
     def __rxor__(self, other):
         return intbv(other ^ self._val)
 
-    def __iadd__(self, other):
-        if isinstance(other, intbv):
-            self._val += other._val
-        else:
-            self._val += other
+    def _assign_integer_result(self, value):
+        # An intbv must always retain an integer value for bit operations.
+        if not isinstance(value, int):
+            raise ValueError("intbv value should be integer")
+        self._val = value
         self._handleBounds()
         return self
+
+    def __iadd__(self, other):
+        if isinstance(other, intbv):
+            other = other._val
+        return self._assign_integer_result(self._val + other)
 
     def __isub__(self, other):
         if isinstance(other, intbv):
-            self._val -= other._val
-        else:
-            self._val -= other
-        self._handleBounds()
-        return self
+            other = other._val
+        return self._assign_integer_result(self._val - other)
 
     def __imul__(self, other):
         if isinstance(other, intbv):
-            self._val *= other._val
-        else:
-            self._val *= other
-        self._handleBounds()
-        return self
+            other = other._val
+        return self._assign_integer_result(self._val * other)
 
     def __ifloordiv__(self, other):
         if isinstance(other, intbv):
-            self._val //= other._val
-        else:
-            self._val //= other
-        self._handleBounds()
-        return self
+            other = other._val
+        return self._assign_integer_result(self._val // other)
 
     def __idiv__(self, other):
         raise TypeError("intbv: Augmented classic division not supported")
@@ -335,11 +331,8 @@ class intbv(object):
 
     def __imod__(self, other):
         if isinstance(other, intbv):
-            self._val %= other._val
-        else:
-            self._val %= other
-        self._handleBounds()
-        return self
+            other = other._val
+        return self._assign_integer_result(self._val % other)
 
     def __ipow__(self, other, modulo=None):
         # XXX why 3rd param required?
